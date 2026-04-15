@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crown & Charm — Salon Manager v5</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5f3ef}
+.app{min-height:100vh}
+.topbar{background:#6b4e0e;padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{color:#f0d060;font-size:15px;font-weight:700}
+.topbar-sub{color:rgba(240,208,96,0.8);font-size:10px}
+.topbar-right{text-align:right}
+#clock{color:#f0d060;font-size:12px;font-weight:700}
+#save-status{color:rgba(240,208,96,0.7);font-size:10px;margin-top:2px}
+.nav{display:flex;gap:3px;padding:8px 12px;background:#fff;border-bottom:2px solid #e5e0d8;flex-wrap:wrap}
+.nb{padding:6px 11px;border-radius:6px;border:1px solid #d5cfc4;background:#fff;font-size:11px;cursor:pointer;color:#555;font-weight:700;transition:all 0.15s}
+.nb.active{background:#6b4e0e;color:#f0d060;border-color:#6b4e0e}
+.nb:hover:not(.active){background:#f5f3ef}
+.page{display:none;padding:14px}
+.page.active{display:block}
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+/* CARDS */
+.card{background:#fff;border-radius:10px;border:1px solid #e5e0d8;padding:14px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:700;color:#333;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+/* METRICS */
+.metric{background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e0d8}
+.ml{font-size:10px;color:#888;font-weight:700;margin-bottom:2px}
+.mv{font-size:20px;font-weight:700;color:#333}
+.ms{font-size:10px;color:#4a8c4a;margin-top:2px;font-weight:600}
+/* FORM */
+label{font-size:11px;color:#666;display:block;margin:8px 0 3px;font-weight:700}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:7px 9px;border-radius:7px;border:1px solid #d5cfc4;font-size:12px;font-weight:600;outline:none;color:#333;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#b8962e}
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:7px;border:1px solid #d5cfc4;background:#fff;font-size:12px;cursor:pointer;color:#333;font-weight:700}
+.btn:hover{background:#f5f3ef}
+.btn-gold{background:#6b4e0e;color:#f0d060;border-color:#6b4e0e}
+.btn-gold:hover{background:#7a5c10}
+.btn-green{background:#e8f5e8;color:#2a6e2a;border-color:#a0c8a0}
+.btn-red{background:#fce8e8;color:#c00;border-color:#e0a0a0}
+.btn-wa{background:#25D366;color:#fff;border-color:#25D366}
+.btn-wa:hover{background:#1ebe57}
+.btn-sm{padding:4px 9px;font-size:11px}
+.row-end{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:7px;color:#333;font-weight:700;border-bottom:1px solid #e5e0d8;background:#faf8f4;font-size:11px}
+.tbl td{padding:7px;border-bottom:1px solid #f0ece4;color:#333;font-weight:600;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#faf8f4}
+/* BADGES */
+.badge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700}
+.bg{background:#e8f5e8;color:#2a6e2a}
+.br{background:#fce8e8;color:#c00}
+.ba{background:#faeeda;color:#633806}
+.bb{background:#e6f1fb;color:#0c447c}
+/* BILL */
+.svc-row{display:flex;gap:5px;align-items:center;margin-bottom:5px}
+.bill-total{background:#faf8f4;border-radius:7px;padding:12px;margin-top:10px;border:1px solid #e5e0d8}
+.bill-line{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;color:#666;font-weight:600}
+.bill-line input{width:44px;display:inline;padding:2px 4px;font-size:11px}
+.bill-total-line{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#333;padding-top:8px;margin-top:8px;border-top:1px solid #e5e0d8}
+.incentive-box{background:#e8f5e8;border:1px solid #a0c8a0;border-radius:7px;padding:9px 11px;margin-top:7px;font-size:12px;font-weight:700;color:#2a6e2a;display:none}
+.wa-preview{background:#e8f9ef;border:1px solid #25D366;border-radius:7px;padding:9px;margin-top:7px;font-size:11px;color:#1a7a45;white-space:pre-wrap;font-family:monospace;line-height:1.5;display:none;max-height:160px;overflow-y:auto}
+.bill-no-badge{background:#6b4e0e;color:#f0d060;padding:2px 9px;border-radius:7px;font-size:11px;font-weight:700}
+/* LOYALTY */
+.pts-badge{display:inline-flex;align-items:center;gap:3px;background:#fff3cd;border:1px solid #f0c040;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:700;color:#7a5800}
+.redeem-box{background:#fff3cd;border:1px solid #f0c040;border-radius:7px;padding:9px;margin-bottom:9px;display:none}
+.pts-earn-info{color:#2a6e2a;font-size:11px;font-weight:700;margin-top:5px;padding:5px 8px;background:#e8f5e8;border-radius:6px;display:none}
+.pts-bar-wrap{background:#e5e0d8;border-radius:5px;height:7px;margin:5px 0}
+.pts-bar{height:7px;border-radius:5px;background:linear-gradient(90deg,#b8962e,#f0d060)}
+.tier-badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700}
+.tier-gold{background:#faeeda;color:#6b4e0e;border:1px solid #f0c040}
+.tier-silver{background:#eef2f7;color:#4a5a6a;border:1px solid #b0c0d0}
+.tier-bronze{background:#fae8d8;color:#6b3010;border:1px solid #cd853f}
+/* MEMBERSHIP CARDS */
+.mem-card{border-radius:10px;padding:12px;margin-bottom:10px}
+.mem-gold{background:linear-gradient(135deg,#b8962e,#f0d060,#b8962e);color:#333}
+.mem-silver{background:linear-gradient(135deg,#7a8a9a,#c0d0e0,#7a8a9a);color:#333}
+.mem-bronze{background:linear-gradient(135deg,#8B4513,#cd853f,#8B4513);color:#fff}
+.mem-member{background:linear-gradient(135deg,#888,#bbb);color:#333}
+.mem-tier{font-size:18px;font-weight:900}
+.mem-desc{font-size:11px;margin-top:5px;opacity:0.8}
+/* WA PROMO */
+.promo-card{border:1px solid #25D366;border-radius:8px;padding:11px;margin-bottom:9px;background:#fff}
+.promo-title{font-size:13px;font-weight:700;color:#1a7a45}
+.promo-target{font-size:10px;color:#888;font-weight:700;margin-top:2px}
+.promo-preview{font-size:11px;color:#666;margin-top:3px}
+/* MISC */
+.avatar{width:32px;height:32px;border-radius:50%;background:#faeeda;color:#633806;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.search-bar{display:flex;gap:7px;margin-bottom:12px}
+.search-bar input{flex:1}
+.price-row{display:grid;grid-template-columns:1fr 80px 18px;gap:5px;align-items:center;padding:6px 0;border-bottom:1px solid #f0ece4;font-size:12px;font-weight:700}
+.price-row:last-child{border-bottom:none}
+.staff-card{background:#fff;border-radius:9px;border:1px solid #e5e0d8;padding:12px;margin-bottom:9px}
+.cal{display:flex;flex-wrap:wrap;gap:3px;margin-top:9px}
+.cal-day{width:22px;height:22px;border-radius:4px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1px solid #e5e0d8}
+@media print{.nav,.no-print,.topbar{display:none!important}.page{display:none!important}#print-area{display:block!important;margin:0 auto}@page{margin:2mm;size:80mm auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div><h1>👑 Crown & Charm — Salon Manager v5</h1><div class="topbar-sub">Unisex Salon & Spa · No.57, Irugattukottai NH Salai, Kanchipuram - 602105</div></div>
+    <div class="topbar-right"><div id="clock"></div><div id="save-status">Loading...</div></div>
+  </div>
+  <div class="nav no-print">
+    <button class="nb active" onclick="go('dashboard',this)">🏠 Dashboard</button>
+    <button class="nb" onclick="go('billing',this)">🧾 New Bill</button>
+    <button class="nb" onclick="go('clients',this)">👤 Clients</button>
+    <button class="nb" onclick="go('history',this)">📋 History</button>
+    <button class="nb" onclick="go('attendance',this)">🕐 Attendance</button>
+    <button class="nb" onclick="go('pricelist',this)">💰 Price List</button>
+    <button class="nb" onclick="go('staff',this)">📊 Staff Report</button>
+    <button class="nb" onclick="go('loyalty',this)" style="background:#fff3cd;border-color:#f0c040;color:#7a5800">⭐ Loyalty</button>
+    <button class="nb" onclick="go('membership',this)" style="background:#faeeda;border-color:#b8962e;color:#6b4e0e">👑 Members</button>
+    <button class="nb" onclick="go('wapromo',this)" style="background:#e8f9ef;border-color:#25D366;color:#1a7a45">📢 WA Promo</button>
+    <button class="nb" onclick="exportBackup()" style="background:#e8f5e8;color:#2a6e2a;border-color:#a0c8a0">⬇ Export</button>
+    <button class="nb" onclick="importBackup()" style="background:#e6f1fb;color:#0c447c;border-color:#b0d0f0">⬆ Import</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="g5" style="margin-bottom:12px">
+      <div class="metric"><div class="ml">Today Revenue</div><div class="mv" id="m-revenue">₹0</div><div class="ms" id="m-rev-sub">0 bills</div></div>
+      <div class="metric"><div class="ml">Staff Present</div><div class="mv" id="m-present">0</div><div class="ms" id="m-present-sub">of 0</div></div>
+      <div class="metric"><div class="ml">Total Bills</div><div class="mv" id="m-bills">0</div><div class="ms">all time</div></div>
+      <div class="metric"><div class="ml">Next Bill No.</div><div class="mv" id="m-nextbill">CC-0001</div><div class="ms">serial</div></div>
+      <div class="metric"><div class="ml">⭐ Loyalty Pts</div><div class="mv" id="m-pts-total">0</div><div class="ms" id="m-members-count">0 members</div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="card-title">Recent Bills</div><div id="dash-recent"><div style="color:#aaa;font-size:12px">No bills yet!</div></div></div>
+      <div class="card"><div class="card-title">Today's Attendance</div><div id="dash-att"><div style="color:#aaa;font-size:12px">No staff registered.</div></div></div>
+    </div>
+  </div>
+
+  <!-- NEW BILL -->
+  <div class="page" id="page-billing">
+    <div class="g2">
+      <div>
+        <div class="card">
+          <div class="card-title">Client Details <span class="bill-no-badge" id="current-bill-no">CC-0001</span></div>
+          <label>Client Name</label>
+          <input id="b-name" placeholder="Type or select client" list="cl-dl" oninput="autofill();showLoyalty()">
+          <datalist id="cl-dl"></datalist>
+          <div class="g2">
+            <div><label>Phone (WhatsApp)</label><input id="b-phone" placeholder="10-digit mobile" type="tel" oninput="updateWA()"></div>
+            <div><label>Gender</label><select id="b-gender"><option>Female</option><option>Male</option><option>Other</option></select></div>
+          </div>
+          <label>Visit Type</label><select id="b-visit"><option>Walk-in</option><option>Appointment</option><option>Regular</option></select>
+          <label>Stylist / Staff</label><select id="b-staff" onchange="updateWA();calcIncentive()"><option value="">-- Select staff --</option></select>
+          <label>Notes</label><textarea id="b-notes" rows="2" placeholder="Preferences, allergies..."></textarea>
+        </div>
+        <div class="card">
+          <div class="card-title">📱 WhatsApp Preview</div>
+          <div id="wa-ph" style="color:#aaa;font-size:12px">Add services to see preview.</div>
+          <div class="wa-preview" id="wa-prev"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Services & Products</div>
+          <!-- LOYALTY REDEEM -->
+          <div class="redeem-box" id="redeem-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <div class="pts-badge">⭐ <span id="c-pts">0</span> pts | <span id="c-tier">-</span></div>
+              <button class="btn btn-sm btn-green" onclick="maxRedeem()">Use Max</button>
+            </div>
+            <label style="margin-top:0">Redeem Points (50 pts = ₹5):</label>
+            <input type="number" id="redeem-pts" min="0" step="50" value="0" style="width:90px" oninput="calcTotal()">
+          </div>
+          <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px">Quick Add</div>
+          <select id="quick-svc" onchange="quickAdd()" style="margin-bottom:9px"><option value="">-- Select service --</option></select>
+          <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px">Bill Items</div>
+          <div id="svc-list"></div>
+          <button class="btn btn-sm no-print" onclick="addRow()" style="margin-top:5px">+ Custom Item</button>
+          <div class="bill-total">
+            <div class="bill-line"><span>Subtotal</span><span id="t-sub">₹0</span></div>
+            <div class="bill-line"><span>Discount <input type="number" id="t-disc" value="0" min="0" max="100" oninput="calcTotal()">%</span><span id="t-disc-val">-₹0</span></div>
+            <div class="bill-line" id="pts-disc-line" style="display:none;color:#1a7a45"><span>⭐ Pts Redeemed</span><span id="pts-disc-val">-₹0</span></div>
+            <div class="bill-line"><span>GST <input type="number" id="t-gst" value="0" min="0" max="28" oninput="calcTotal()">%</span><span id="t-gst-val">+₹0</span></div>
+            <div class="bill-total-line"><span>TOTAL</span><span id="t-total">₹0</span></div>
+          </div>
+          <div class="incentive-box" id="incentive-box"></div>
+          <div class="pts-earn-info" id="pts-earn-info"></div>
+          <label>Payment Method</label>
+          <select id="b-payment"><option>Cash</option><option>UPI / GPay</option><option>PhonePe</option><option>Card</option><option>Partial Cash + UPI</option></select>
+          <div class="row-end no-print">
+            <button class="btn" onclick="clearBill()">Clear</button>
+            <button class="btn btn-gold" onclick="saveBill()">🖨 Save & Print</button>
+            <button class="btn btn-wa" onclick="sendWA(null)">📱 WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIENTS -->
+  <div class="page" id="page-clients">
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Add / Edit Client</div>
+        <input type="hidden" id="edit-cid">
+        <label>Full Name</label><input id="c-name" placeholder="Client name">
+        <div class="g2">
+          <div><label>Phone</label><input id="c-phone" placeholder="Mobile" type="tel"></div>
+          <div><label>Gender</label><select id="c-gender"><option>Female</option><option>Male</option><option>Other</option></select></div>
+        </div>
+        <label>Date of Birth</label><input id="c-dob" type="date">
+        <label>Email</label><input id="c-email" type="email" placeholder="Optional">
+        <label>Notes</label><textarea id="c-notes" rows="2" placeholder="Hair type, allergies..."></textarea>
+        <div class="row-end">
+          <button class="btn" onclick="clearClientForm()">Clear</button>
+          <button class="btn btn-gold" onclick="saveClient()">Save Client</button>
+        </div>
+      </div>
+      <div class="card" style="max-height:520px;overflow-y:auto">
+        <div class="card-title">Client List</div>
+        <div class="search-bar"><input id="c-search" placeholder="Search name or phone..." oninput="renderClients()"></div>
+        <div id="client-list-ui"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="page" id="page-history">
+    <div class="card">
+      <div class="card-title">Bill History</div>
+      <div class="search-bar">
+        <input id="h-search" placeholder="Search bill no, name, phone..." oninput="renderHistory()">
+        <select id="h-filter" onchange="renderHistory()"><option value="">All payments</option><option>Cash</option><option>UPI / GPay</option><option>Card</option></select>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>Bill No.</th><th>Date</th><th>Client</th><th>Services</th><th>Staff</th><th>Pay</th><th>Total</th><th>Actions</th></tr></thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ATTENDANCE -->
+  <div class="page" id="page-attendance">
+    <div class="g2">
+      <div>
+        <div class="card">
+          <div class="card-title">Register Staff</div>
+          <input type="hidden" id="edit-sid">
+          <label>Full Name</label><input id="s-name" placeholder="Staff name">
+          <div class="g2">
+            <div><label>Role</label><select id="s-role"><option>Hair Stylist</option><option>Beautician</option><option>Nail Technician</option><option>Spa Therapist</option><option>Makeup Artist</option><option>Receptionist</option><option>Manager</option><option>Helper</option></select></div>
+            <div><label>Phone</label><input id="s-phone" placeholder="Mobile" type="tel"></div>
+          </div>
+          <label>Date of Joining</label><input id="s-join" type="date">
+          <label>Monthly Salary (₹)</label><input id="s-salary" type="number" placeholder="e.g. 12000">
+          <div class="row-end">
+            <button class="btn" onclick="clearStaffForm()">Clear</button>
+            <button class="btn btn-gold" onclick="saveStaff()">Save Staff</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Today's Attendance — <span id="att-date" style="color:#888;font-size:12px"></span></div>
+          <div id="today-att"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Mark Attendance</div>
+          <label>Select Staff</label><select id="att-staff"><option value="">-- Select --</option></select>
+          <div class="g2" style="margin-top:7px">
+            <div><label>Date</label><input type="date" id="att-date-input"></div>
+            <div><label>Status</label><select id="att-status"><option value="present">Present</option><option value="absent">Absent</option><option value="leave">Leave (Paid)</option><option value="halfday">Half Day</option><option value="holiday">Holiday</option></select></div>
+          </div>
+          <div class="g2">
+            <div><label>Check-in</label><input type="time" id="att-in" value="09:00"></div>
+            <div><label>Check-out</label><input type="time" id="att-out" value="18:00"></div>
+          </div>
+          <label>Notes</label><input id="att-notes" placeholder="Late / reason...">
+          <div class="row-end"><button class="btn btn-green" onclick="markAtt()">✅ Mark Attendance</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Monthly Report
+            <div style="display:flex;gap:5px">
+              <select id="att-month" style="width:auto;padding:3px 7px;font-size:11px"></select>
+              <select id="att-year" style="width:auto;padding:3px 7px;font-size:11px"></select>
+              <button class="btn btn-sm" onclick="renderMonthReport()">View</button>
+            </div>
+          </div>
+          <div id="monthly-report"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICE LIST -->
+  <div class="page" id="page-pricelist">
+    <div class="card">
+      <div class="card-title">Price List Editor <button class="btn btn-gold btn-sm" onclick="savePrices()">Save All Prices</button></div>
+      <div id="price-editor"></div>
+    </div>
+  </div>
+
+  <!-- STAFF REPORT -->
+  <div class="page" id="page-staff">
+    <div class="card">
+      <div class="card-title">Staff Incentive Report — 2% bonus on bills above ₹500</div>
+      <div class="g2" style="margin-bottom:12px">
+        <div><label>Date Range</label><div style="display:flex;gap:7px;margin-top:4px"><input type="date" id="sf-from" style="flex:1"><input type="date" id="sf-to" style="flex:1"></div></div>
+        <div><label>Staff (blank = all)</label><input id="sf-filter" placeholder="Filter by staff name"></div>
+      </div>
+      <button class="btn btn-gold" onclick="calcStaffBonus()" style="margin-bottom:12px">Generate Report</button>
+      <div id="staff-report"></div>
+    </div>
+  </div>
+
+  <!-- LOYALTY -->
+  <div class="page" id="page-loyalty">
+    <div class="card">
+      <div class="card-title">⭐ Loyalty Points — All Customers
+        <input type="text" id="loy-search" placeholder="Search..." style="width:160px;font-size:11px;padding:4px 7px" oninput="renderLoyalty()">
+      </div>
+      <div id="loyalty-list"><div style="color:#aaa;padding:20px;text-align:center;font-size:12px">No customers yet.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">➕ Manually Adjust Points</div>
+      <div class="g2">
+        <div><label>Customer Name</label><input id="man-name" placeholder="Name" list="man-dl"><datalist id="man-dl"></datalist></div>
+        <div><label>Points (+ add / - deduct)</label><input type="number" id="man-pts" placeholder="e.g. 100 or -50"></div>
+      </div>
+      <label>Reason (optional)</label><input id="man-reason" placeholder="Birthday bonus, referral...">
+      <div class="row-end"><button class="btn btn-gold" onclick="manualPts()">✅ Apply Points</button></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Points Rules</div>
+      <table class="tbl">
+        <tr><th>Action</th><th>Points</th></tr>
+        <tr><td>Every ₹100 spent</td><td>10 pts (Bronze +5%, Silver +10%, Gold +20% bonus)</td></tr>
+        <tr><td>Redeem 50 pts</td><td>= ₹5 discount</td></tr>
+        <tr><td>Birthday bonus</td><td>+50 pts (add manually)</td></tr>
+        <tr><td>Referral</td><td>+100 pts (add manually)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- MEMBERSHIP -->
+  <div class="page" id="page-membership">
+    <div class="g2" style="margin-bottom:12px">
+      <div class="mem-card mem-gold"><div class="mem-tier">👑 GOLD — 1000+ pts</div><div class="mem-desc">• 15% OFF all services<br>• Priority booking<br>• Free hair wash monthly</div></div>
+      <div class="mem-card mem-silver"><div class="mem-tier">🥈 SILVER — 500-999 pts</div><div class="mem-desc">• 10% OFF all services<br>• Priority booking</div></div>
+    </div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="mem-card mem-bronze"><div class="mem-tier">🥉 BRONZE — 100-499 pts</div><div class="mem-desc">• 5% OFF all services</div></div>
+      <div class="mem-card mem-member"><div class="mem-tier">⚪ MEMBER — 0-99 pts</div><div class="mem-desc">• Earn 10 pts per ₹100</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">👑 Members by Tier
+        <input type="text" id="mem-search" placeholder="Search..." style="width:160px;font-size:11px;padding:4px 7px" oninput="renderMembership()">
+      </div>
+      <div id="membership-list"><div style="color:#aaa;padding:20px;text-align:center;font-size:12px">No members yet.</div></div>
+    </div>
+  </div>
+
+  <!-- WA PROMO -->
+  <div class="page" id="page-wapromo">
+    <div class="card">
+      <div class="card-title">📢 Ready Promo Templates</div>
+      <div id="promo-templates"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">✏️ Custom Message</div>
+      <label>Target Group</label>
+      <select id="promo-group">
+        <option value="all">All Customers</option>
+        <option value="gold">Gold Members</option>
+        <option value="silver">Silver Members</option>
+        <option value="bronze">Bronze Members</option>
+        <option value="inactive">Inactive (30+ days)</option>
+        <option value="birthday">Birthday This Month</option>
+      </select>
+      <label>Message — use {name} {points} {tier}</label>
+      <textarea id="promo-msg" rows="5" placeholder="Hi {name}! Special offer at Crown & Charm..."></textarea>
+      <div class="row-end">
+        <button class="btn" onclick="previewCustom()">👁 Preview</button>
+        <button class="btn btn-gold" onclick="sendCustom()">📤 Send WhatsApp</button>
+      </div>
+      <div class="wa-preview" id="promo-preview"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Group Stats</div>
+      <table class="tbl"><thead><tr><th>Group</th><th>Customers</th><th>Action</th></tr></thead><tbody id="promo-stats"></tbody></table>
+    </div>
+  </div>
+</div>
+<div id="print-area" style="display:none"></div>
+
+<script>
+// ════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════
+var clients=[], bills=[], staffList=[], attendance=[], svcRows=0, billCounter=1;
+var PRICES={
+  "Hair Cut & Styling":475,"Hair Wash & Blow Dry":300,"Hair Colouring":1400,"Highlights / Balayage":1850,
+  "Root Touch-Up":700,"Keratin Treatment":3000,"Rebonding":3750,"Smoothening":2750,"Hair Spa":900,"Deep Conditioning":600,
+  "Basic Facial":550,"Premium Facial":1100,"Gold / Pearl Facial":1500,"Cleanup":350,"D-Tan Pack":475,
+  "Bleach (Face)":275,"Bleach (Full Body)":1150,"Under Eye Treatment":450,"Eyebrow Threading":45,
+  "Upper Lip / Forehead":30,"Full Face Threading":125,"Waxing - Half Leg":200,"Waxing - Full Leg":400,
+  "Waxing - Full Body":950,"Rica Wax (Premium)":1050,"Men Hair Cut":250,"Beard Trim & Shape":150,
+  "Clean Shave":160,"Hair Cut + Beard":350,"Beard Colour":300,"Hair Colour (Men)":750,"Men Facial":525,
+  "De-Tan":450,"Head Massage":300,"Hair Spa (Men)":600,"Men Manicure":275,"Men Pedicure":325,
+  "Manicure":325,"Pedicure":400,"Gel Manicure":700,"Gel Pedicure":800,"Nail Art (per nail)":65,
+  "Nail Extensions":1400,"Nail Removal":300,"Swedish Massage (60 min)":1600,"Deep Tissue Massage":2000,
+  "Aromatherapy":1600,"Head & Shoulder Massage":550,"Foot Massage (30 min)":400,"Body Wrap / Scrub":1150,
+  "Party Makeup":1150,"Engagement Makeup":2250,"Bridal Makeup":5500,"Saree Draping":450,"Mehndi (per hand)":400
+};
+var SVC_GROUPS={
+  "Women's Hair":["Hair Cut & Styling","Hair Wash & Blow Dry","Hair Colouring","Highlights / Balayage","Root Touch-Up","Keratin Treatment","Rebonding","Smoothening","Hair Spa","Deep Conditioning"],
+  "Skin & Facial":["Basic Facial","Premium Facial","Gold / Pearl Facial","Cleanup","D-Tan Pack","Bleach (Face)","Bleach (Full Body)","Under Eye Treatment"],
+  "Threading & Waxing":["Eyebrow Threading","Upper Lip / Forehead","Full Face Threading","Waxing - Half Leg","Waxing - Full Leg","Waxing - Full Body","Rica Wax (Premium)"],
+  "Men's Grooming":["Men Hair Cut","Beard Trim & Shape","Clean Shave","Hair Cut + Beard","Beard Colour","Hair Colour (Men)","Men Facial","De-Tan","Head Massage","Hair Spa (Men)","Men Manicure","Men Pedicure"],
+  "Nail Care":["Manicure","Pedicure","Gel Manicure","Gel Pedicure","Nail Art (per nail)","Nail Extensions","Nail Removal"],
+  "Spa & Body":["Swedish Massage (60 min)","Deep Tissue Massage","Aromatherapy","Head & Shoulder Massage","Foot Massage (30 min)","Body Wrap / Scrub"],
+  "Makeup & Bridal":["Party Makeup","Engagement Makeup","Bridal Makeup","Saree Draping","Mehndi (per hand)"]
+};
+var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var PROMOS=[
+  {title:"🎉 Grand Opening Special",target:"all",targetLabel:"All Customers",msg:"👑 Hi {name}!\n\nCrown & Charm Unisex Salon & Spa is NOW OPEN!\n\n🎁 20% OFF on all services for opening week!\n⭐ Earn loyalty points on every visit!\n\n📍 Irugattukottai, Kanchipuram\n📞 73053 83207 | 90037 44252\n\nCrown Your Style, Charm Your Confidence 👑"},
+  {title:"⭐ Loyalty Points Reminder",target:"all",targetLabel:"All Members",msg:"👑 Hi {name}!\n\nYou have ⭐ {points} loyalty points at Crown & Charm!\n\n🏆 Your tier: {tier}\n💡 50 points = ₹5 OFF on next visit!\n\n📞 73053 83207 | Irugattukottai"},
+  {title:"👑 Gold Member Exclusive",target:"gold",targetLabel:"Gold Members",msg:"👑 Exclusive offer for our Gold member {name}!\n\n✨ 15% OFF on ALL services\n🎁 Free hair wash this month\n⭐ {points} pts in your account\n\n📞 73053 83207"},
+  {title:"💆 Weekend Special",target:"all",targetLabel:"All Customers",msg:"🌟 Hi {name}!\n\nThis Weekend at Crown & Charm:\n💄 Ladies Special Combo ₹450\n🧔 Men's Grooming Combo ₹160\n🌿 Hair Spa + Facial ₹599\n\n📞 73053 83207 | Irugattukottai"},
+  {title:"🎂 Happy Birthday!",target:"birthday",targetLabel:"Birthday This Month",msg:"🎂 Happy Birthday {name}!\n\nSpecial birthday gift from Crown & Charm:\n🎁 20% OFF on your birthday visit\n⭐ 50 bonus loyalty points!\n\n📞 73053 83207"},
+  {title:"😴 We Miss You!",target:"inactive",targetLabel:"Inactive Customers",msg:"👋 Hi {name}, we miss you at Crown & Charm!\n\nCome back and enjoy:\n🎁 15% OFF — just for you!\n⭐ 30 bonus points on your next visit\n\n📞 73053 83207"}
+];
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function today(){return new Date().toISOString().split('T')[0];}
+function nextBillNo(){return 'CC-'+String(billCounter).padStart(4,'0');}
+function el(id){return document.getElementById(id);}
+function v(id){return (el(id)||{value:''}).value;}
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+function go(p,btn){
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('.nb').forEach(function(x){x.classList.remove('active');});
+  el('page-'+p).classList.add('active');
+  if(btn)btn.classList.add('active');
+  var fn={dashboard:updateDash,clients:renderClients,history:renderHistory,
+    attendance:function(){renderTodayAtt();initAttPage();},pricelist:renderPriceEditor,
+    loyalty:renderLoyalty,membership:renderMembership,wapromo:function(){renderPromos();renderPromoStats();}};
+  if(fn[p])fn[p]();
+}
+
+// ════════════════════════════════════════
+// STORAGE
+// ════════════════════════════════════════
+function save(){
+  try{
+    localStorage.setItem('cc_clients',JSON.stringify(clients));
+    localStorage.setItem('cc_bills',JSON.stringify(bills));
+    localStorage.setItem('cc_counter',JSON.stringify(billCounter));
+    localStorage.setItem('cc_prices',JSON.stringify(PRICES));
+    localStorage.setItem('cc_staff',JSON.stringify(staffList));
+    localStorage.setItem('cc_att',JSON.stringify(attendance));
+    localStorage.setItem('cc_full',JSON.stringify({clients:clients,bills:bills,counter:billCounter,prices:PRICES,staff:staffList,att:attendance,at:new Date().toISOString()}));
+    el('save-status').textContent='Saved ✔ '+new Date().toLocaleTimeString('en-IN');
+    el('save-status').style.color='rgba(240,208,96,0.7)';
+  }catch(e){el('save-status').textContent='Save error ⚠ Storage full?';el('save-status').style.color='#f0d060';}
+}
+function load(){
+  try{
+    var c=localStorage.getItem('cc_clients');if(c)clients=JSON.parse(c);
+    var b=localStorage.getItem('cc_bills');if(b)bills=JSON.parse(b);
+    var n=localStorage.getItem('cc_counter');if(n)billCounter=JSON.parse(n);
+    var p=localStorage.getItem('cc_prices');if(p)PRICES=JSON.parse(p);
+    var s=localStorage.getItem('cc_staff');if(s)staffList=JSON.parse(s);
+    var a=localStorage.getItem('cc_att');if(a)attendance=JSON.parse(a);
+    if(!bills.length&&!clients.length){var fb=localStorage.getItem('cc_full');if(fb){var bk=JSON.parse(fb);if(bk.clients)clients=bk.clients;if(bk.bills)bills=bk.bills;if(bk.counter)billCounter=bk.counter;if(bk.prices)PRICES=bk.prices;if(bk.staff)staffList=bk.staff;if(bk.att)attendance=bk.att;}}
+  }catch(e){console.log('Load error',e);}
+  buildDL();buildStaffDDs();buildQuickSvc();updateBillNo();
+  el('save-status').textContent='Loaded ✔ '+bills.length+' bills, '+clients.length+' clients';
+}
+function exportBackup(){
+  var bk={clients:clients,bills:bills,counter:billCounter,prices:PRICES,staff:staffList,att:attendance,exportedAt:new Date().toISOString(),salon:'Crown & Charm'};
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(bk,null,2)],{type:'application/json'}));
+  a.download='CrownCharm_Backup_'+today()+'.json';a.click();URL.revokeObjectURL(a.href);
+}
+function importBackup(){
+  var inp=document.createElement('input');inp.type='file';inp.accept='.json';
+  inp.onchange=function(e){
+    var f=e.target.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(ev){
+      try{
+        var d=JSON.parse(ev.target.result);
+        if(confirm('Restore backup from '+d.exportedAt+'?
+This replaces ALL current data.')){
+          if(d.clients)clients=d.clients;if(d.bills)bills=d.bills;if(d.counter)billCounter=d.counter;
+          if(d.prices)PRICES=d.prices;if(d.staff)staffList=d.staff;if(d.att)attendance=d.att;
+          save();buildDL();buildStaffDDs();buildQuickSvc();updateDash();
+          alert('Backup restored! '+clients.length+' clients, '+bills.length+' bills.');
+        }
+      }catch(err){alert('Invalid backup file!');}
+    };r.readAsText(f);
+  };inp.click();
+}
+
+// ════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════
+function updateDash(){
+  updateLoyaltyDash();
+  var td=new Date().toLocaleDateString('en-IN');
+  var tb=bills.filter(function(b){return b.date===td;});
+  var tr=tb.reduce(function(s,b){return s+b.total;},0);
+  el('m-revenue').textContent='₹'+Math.round(tr).toLocaleString('en-IN');
+  el('m-rev-sub').textContent=tb.length+' bills today';
+  el('m-bills').textContent=bills.length;
+  updateBillNo();
+  var pc=attendance.filter(function(a){return a.date===today()&&a.status==='present';}).length;
+  el('m-present').textContent=pc;el('m-present-sub').textContent='of '+staffList.length+' staff';
+  var dr=el('dash-recent');
+  if(!bills.length){dr.innerHTML='<div style="color:#aaa;font-size:12px">No bills yet!</div>';}
+  else{dr.innerHTML=bills.slice(0,4).map(function(b){return '<div style="padding:6px 0;border-bottom:1px solid #f0ece4"><div style="display:flex;justify-content:space-between"><span class="bill-no-badge" style="font-size:10px">'+b.billNo+'</span><span style="font-weight:700;margin-left:5px;flex:1">'+b.name+'</span><span style="color:#2a6e2a;font-weight:700">₹'+Math.round(b.total)+'</span></div><div style="font-size:10px;color:#888;margin-top:2px">'+b.date+' · '+(b.staff||'—')+'</div></div>';}).join('');}
+  var da=el('dash-att');
+  if(!staffList.length){da.innerHTML='<div style="color:#aaa;font-size:12px">No staff registered yet.</div>';return;}
+  da.innerHTML=staffList.map(function(s){
+    var rec=attendance.find(function(a){return a.staffId===s.id&&a.date===today();});
+    var st=rec?rec.status:'not marked';
+    var bc=st==='present'?'bg':st==='absent'?'br':st==='leave'?'ba':st==='halfday'?'bb':'';
+    return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0ece4"><div class="avatar">'+s.name.split(' ').map(function(x){return x[0];}).join('').slice(0,2).toUpperCase()+'</div><div style="flex:1"><div style="font-weight:700;font-size:12px">'+s.name+'</div><div style="font-size:10px;color:#888">'+s.role+'</div></div><span class="badge '+bc+'">'+st+'</span></div>';
+  }).join('');
+}
+function updateBillNo(){var n=nextBillNo();['current-bill-no','m-nextbill'].forEach(function(id){var e=el(id);if(e)e.textContent=n;});}
+
+// ════════════════════════════════════════
+// BILLING
+// ════════════════════════════════════════
+function buildDL(){
+  var dl=el('cl-dl');if(dl)dl.innerHTML=clients.map(function(c){return '<option value="'+c.name+'">'+c.name+' — '+c.phone+'</option>';}).join('');
+  var dl2=el('man-dl');if(dl2)dl2.innerHTML=clients.map(function(c){return '<option value="'+c.name+'">';}).join('');
+}
+function buildStaffDDs(){
+  ['b-staff','att-staff'].forEach(function(id){
+    var e=el(id);if(!e)return;
+    e.innerHTML='<option value="">-- Select staff --</option>';
+    staffList.forEach(function(s){var o=document.createElement('option');o.value=id==='att-staff'?s.id:s.name;o.textContent=s.name+' ('+s.role+')';e.appendChild(o);});
+  });
+}
+function buildQuickSvc(){
+  var sel=el('quick-svc');if(!sel)return;
+  sel.innerHTML='<option value="">-- Select service --</option>';
+  for(var grp in SVC_GROUPS){
+    var og=document.createElement('optgroup');og.label=grp;
+    SVC_GROUPS[grp].forEach(function(s){var o=document.createElement('option');o.value=s+'|'+(PRICES[s]||0);o.textContent=s+' — ₹'+(PRICES[s]||0).toLocaleString('en-IN');og.appendChild(o);});
+    sel.appendChild(og);
+  }
+}
+function autofill(){
+  var name=v('b-name');
+  var c=clients.find(function(x){return x.name.toLowerCase()===name.toLowerCase();});
+  if(c){if(el('b-phone'))el('b-phone').value=c.phone||'';if(el('b-gender'))el('b-gender').value=c.gender||'Female';}
+  updateWA();
+}
+function showLoyalty(){
+  var name=v('b-name').trim();
+  var c=clients.find(function(x){return x.name.toLowerCase()===name.toLowerCase();});
+  var rb=el('redeem-box');
+  if(c&&rb){
+    var pts=c.loyaltyPts||0;
+    var tier=getTier(pts);
+    var cpts=el('c-pts');if(cpts)cpts.textContent=pts;
+    var ctier=el('c-tier');if(ctier)ctier.textContent=tier.icon+' '+tier.name;
+    var rp=el('redeem-pts');if(rp){rp.max=pts;rp.value=0;}
+    rb.style.display=pts>0?'block':'none';
+  }else if(rb){rb.style.display='none';}
+  calcTotal();
+}
+function maxRedeem(){
+  var name=v('b-name').trim();
+  var c=clients.find(function(x){return x.name.toLowerCase()===name.toLowerCase();});
+  if(!c)return;
+  var pts=c.loyaltyPts||0;
+  var rows=getRows();var sub=rows.reduce(function(s,r){return s+r.qty*r.price;},0);
+  var maxPts=Math.floor(pts/50)*50;var maxBill=Math.floor(sub*0.3/5)*50;
+  var use=Math.min(maxPts,maxBill,pts);
+  var rp=el('redeem-pts');if(rp)rp.value=use;
+  calcTotal();
+}
+function getPtsDisc(){var pts=parseInt(v('redeem-pts'))||0;return Math.floor(pts/50)*5;}
+function getRows(){
+  return Array.from(el('svc-list').querySelectorAll('.svc-row')).map(function(row){
+    return{name:row.querySelector('[data-role="name"]').value,qty:parseFloat(row.querySelector('[data-role="qty"]').value)||1,price:parseFloat(row.querySelector('[data-role="price"]').value)||0};
+  }).filter(function(r){return r.name;});
+}
+function calcTotal(){
+  var rows=getRows();
+  var sub=rows.reduce(function(s,r){return s+r.qty*r.price;},0);
+  var disc=parseFloat(v('t-disc'))||0;var gst=parseFloat(v('t-gst'))||0;
+  var ptsDisc=getPtsDisc();
+  var discAmt=sub*disc/100;var afterDisc=sub-discAmt-ptsDisc;var gstAmt=afterDisc*gst/100;
+  var total=Math.max(0,afterDisc+gstAmt);
+  el('t-sub').textContent='₹'+Math.round(sub).toLocaleString('en-IN');
+  el('t-disc-val').textContent='-₹'+Math.round(discAmt);
+  el('t-gst-val').textContent='+₹'+Math.round(gstAmt);
+  el('t-total').textContent='₹'+Math.round(total).toLocaleString('en-IN');
+  var pdl=el('pts-disc-line');if(pdl)pdl.style.display=ptsDisc>0?'flex':'none';
+  var pdv=el('pts-disc-val');if(pdv)pdv.textContent='-₹'+ptsDisc;
+  var pei=el('pts-earn-info');
+  if(pei&&sub>0){
+    var cname=v('b-name').trim();
+    var c=clients.find(function(x){return x.name.toLowerCase()===cname.toLowerCase();});
+    var curPts=(c&&c.loyaltyPts)||0;var tier=getTier(curPts);
+    var earn=Math.round(Math.floor(total/100)*10*(1+tier.bonus));
+    pei.textContent='⭐ Will earn '+earn+' loyalty points on this bill';
+    pei.style.display=earn>0?'block':'none';
+  }else if(pei){pei.style.display='none';}
+  calcIncentive(total);
+  return{sub:sub,discAmt:discAmt,ptsDisc:ptsDisc,gstAmt:gstAmt,total:total};
+}
+function calcIncentive(total){
+  var staff=v('b-staff').trim();var box=el('incentive-box');var t=total||0;
+  if(staff&&t>500){var bonus=Math.round(t*0.02);box.style.display='block';box.innerHTML='★ Staff Incentive: '+staff+' earns ₹'+bonus+' bonus (2% of ₹'+Math.round(t).toLocaleString('en-IN')+')';}
+  else box.style.display='none';
+}
+function addRow(name,qty,price){
+  name=name||'';qty=qty||1;price=price!==undefined?price:'';
+  svcRows++;var id='svc-'+svcRows;
+  var div=document.createElement('div');div.className='svc-row';div.id=id;
+  div.innerHTML='<input data-role="name" placeholder="Service name" value="'+name+'" oninput="calcTotal();updateWA();autoPrice(this)" style="flex:2;font-weight:700">'+
+    '<input data-role="qty" type="number" min="1" value="'+qty+'" oninput="calcTotal();updateWA()" style="flex:0.4;min-width:38px;font-weight:700">'+
+    '<input data-role="price" type="number" placeholder="₹" value="'+price+'" oninput="calcTotal();updateWA()" style="flex:0.9;min-width:52px;font-weight:700">'+
+    '<button class="btn btn-sm btn-red" onclick="document.getElementById(''+id+'').remove();calcTotal();updateWA()">X</button>';
+  el('svc-list').appendChild(div);calcTotal();updateWA();
+}
+function autoPrice(inp){
+  var row=inp.closest('.svc-row');var pi=row.querySelector('[data-role="price"]');
+  var name=inp.value.trim();if(PRICES[name]&&!pi.value){pi.value=PRICES[name];calcTotal();updateWA();}
+}
+function quickAdd(){
+  var val=v('quick-svc');if(!val)return;
+  var parts=val.split('|');addRow(parts[0],1,parseInt(parts[1]));
+  el('quick-svc').value='';
+}
+function buildWAMsg(b){
+  var rows=b?b.services:getRows();
+  var name=b?b.name:(v('b-name')||'Valued Customer');
+  var staff=b?b.staff:v('b-staff');
+  var payment=b?b.payment:v('b-payment');
+  var date=b?b.date+' '+b.time:new Date().toLocaleString('en-IN');
+  var id=b?b.billNo:'PREVIEW';
+  var t=b?{sub:b.sub,discAmt:b.discAmt,gstAmt:b.gstAmt,total:b.total}:calcTotal();
+  var disc=b?b.disc:(parseFloat(v('t-disc'))||0);
+  var gst=b?b.gst:(parseFloat(v('t-gst'))||0);
+  var lines=rows.map(function(r){return '  • '+r.name+' x'+r.qty+' — ₹'+Math.round(r.qty*r.price).toLocaleString('en-IN');}).join('\n');
+  var msg='👑 *Crown & Charm Unisex Salon & Spa*\n📍 Irugattukottai NH Salai, Kanchipuram - 602105\n━━━━━━━━━━━━━━━━━━━━\n';
+  msg+='🧾 *Bill No:* '+id+'\n📅 *Date:* '+date+'\n👤 *Client:* '+name+'\n';
+  if(staff)msg+='💇 *Stylist:* '+staff+'\n';
+  msg+='━━━━━━━━━━━━━━━━━━━━\n*Services:*\n'+lines+'\n━━━━━━━━━━━━━━━━━━━━\n';
+  msg+='💰 *Subtotal:* ₹'+Math.round(t.sub).toLocaleString('en-IN')+'\n';
+  if(disc>0)msg+='🏷️ *Discount ('+disc+'%):* -₹'+Math.round(t.discAmt)+'\n';
+  if(gst>0)msg+='📊 *GST ('+gst+'%):* +₹'+Math.round(t.gstAmt)+'\n';
+  msg+='✅ *Total Paid:* ₹'+Math.round(t.total).toLocaleString('en-IN')+' | 💳 '+payment+'\n━━━━━━━━━━━━━━━━━━━━\n🌟 Thank you!\n_"Crown Your Style, Charm Your Confidence"_';
+  return msg;
+}
+function updateWA(){
+  var rows=getRows();var ph=el('wa-ph');var prev=el('wa-prev');
+  if(!rows.length){prev.style.display='none';ph.style.display='block';return;}
+  prev.style.display='block';ph.style.display='none';prev.textContent=buildWAMsg(null);
+}
+function sendWA(bObj){
+  var phone=bObj?bObj.phone:v('b-phone').trim();
+  if(!phone||phone.length<10){alert('Please enter valid 10-digit mobile number.');return;}
+  var msg=buildWAMsg(bObj);var clean=phone.replace(/\D/g,'');
+  var num=clean.startsWith('91')?clean:'91'+clean;
+  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
+}
+function saveBill(){
+  var name=v('b-name').trim();if(!name){alert('Please enter client name');return;}
+  var rows=getRows();if(!rows.length){alert('Please add at least one service');return;}
+  var phone=v('b-phone').trim();var gender=v('b-gender');var visit=v('b-visit');
+  var staff=v('b-staff').trim();var notes=v('b-notes').trim();var payment=v('b-payment');
+  var disc=parseFloat(v('t-disc'))||0;var gst=parseFloat(v('t-gst'))||0;
+  var t=calcTotal();
+  var now=new Date();
+  var bill={billNo:nextBillNo(),name:name,phone:phone,gender:gender,visit:visit,staff:staff,payment:payment,notes:notes,services:rows,sub:t.sub,discAmt:t.discAmt,ptsDisc:t.ptsDisc,gstAmt:t.gstAmt,total:t.total,disc:disc,gst:gst,date:now.toLocaleDateString('en-IN'),time:now.toLocaleTimeString('en-IN'),incentive:staff&&t.total>500?Math.round(t.total*0.02):0};
+  // Award loyalty points
+  var rpts=parseInt(v('redeem-pts'))||0;
+  var c=clients.find(function(x){return x.name.toLowerCase()===name.toLowerCase();});
+  if(c){
+    if(!c.loyaltyPts)c.loyaltyPts=0;
+    var earn=Math.round(Math.floor(t.total/100)*10*(1+getTier(c.loyaltyPts).bonus));
+    c.loyaltyPts=Math.max(0,c.loyaltyPts+earn-rpts);
+    c.visitCount=(c.visitCount||0)+1;c.lastVisit=today();
+  }
+  bills.unshift(bill);billCounter++;
+  var rp=el('redeem-pts');if(rp)rp.value=0;
+  var rb=el('redeem-box');if(rb)rb.style.display='none';
+  save();printBill(bill);updateDash();clearBill();
+  alert('Bill '+bill.billNo+' saved!\n⭐ Loyalty points awarded to '+name);
+}
+function clearBill(){
+  ['b-name','b-phone','b-notes'].forEach(function(id){var e=el(id);if(e)e.value='';});
+  ['b-gender','b-visit','b-staff','b-payment'].forEach(function(id){var e=el(id);if(e)e.selectedIndex=0;});
+  el('svc-list').innerHTML='';svcRows=0;
+  ['t-disc','t-gst','redeem-pts'].forEach(function(id){var e=el(id);if(e)e.value=0;});
+  var rb=el('redeem-box');if(rb)rb.style.display='none';
+  calcTotal();updateWA();updateBillNo();
+}
+function printBill(b){
+  var pa=el('print-area');
+  var lines=b.services.map(function(r){return '<tr><td style="padding:2px 0">'+r.name+' x'+r.qty+'</td><td style="text-align:right;padding:2px 0;font-weight:700">₹'+Math.round(r.qty*r.price)+'</td></tr>';}).join('');
+  pa.innerHTML='<div style="width:72mm;font-family:Arial,sans-serif;font-size:11px;font-weight:600"><div style="text-align:center;margin-bottom:8px"><div style="font-size:15px;font-weight:700">Crown & Charm</div><div style="font-size:10px;color:#555">Unisex Salon & Spa</div><div style="font-size:9px;color:#777">Irugattukottai NH Salai, Kanchipuram</div><div style="font-size:10px">📞 73053 83207</div></div><div style="border-top:1px dashed #ccc;border-bottom:1px dashed #ccc;padding:4px 0;margin-bottom:6px;font-size:10px"><div>Bill: <b>'+b.billNo+'</b> | '+b.date+' '+b.time+'</div><div>Client: <b>'+b.name+'</b>'+(b.staff?' | Staff: '+b.staff:'')+'</div><div>Payment: '+b.payment+'</div></div><table style="width:100%">'+lines+'</table><div style="border-top:1px dashed #ccc;margin-top:6px;padding-top:6px"><table style="width:100%"><tr><td>Subtotal</td><td style="text-align:right">₹'+Math.round(b.sub)+'</td></tr>'+(b.discAmt>0?'<tr><td>Discount ('+b.disc+'%)</td><td style="text-align:right">-₹'+Math.round(b.discAmt)+'</td></tr>':'')+(b.ptsDisc>0?'<tr><td>Pts Redeemed</td><td style="text-align:right">-₹'+Math.round(b.ptsDisc)+'</td></tr>':'')+(b.gstAmt>0?'<tr><td>GST ('+b.gst+'%)</td><td style="text-align:right">+₹'+Math.round(b.gstAmt)+'</td></tr>':'')+'<tr><td style="font-size:13px;font-weight:700;padding-top:4px">TOTAL</td><td style="text-align:right;font-size:13px;font-weight:700;padding-top:4px">₹'+Math.round(b.total)+'</td></tr></table></div>'+(b.incentive>0?'<div style="margin-top:6px;font-size:10px;color:#2a6e2a;border:1px solid #a0c8a0;padding:4px;border-radius:4px">★ Incentive: '+b.staff+' — ₹'+b.incentive+'</div>':'')+'<div style="text-align:center;margin-top:8px;font-size:10px;color:#666;border-top:1px dashed #ccc;padding-top:6px">Thank you for visiting!<br>Crown Your Style, Charm Your Confidence</div></div>';
+  pa.style.display='block';window.print();pa.style.display='none';
+}
+
+// ════════════════════════════════════════
+// CLIENTS
+// ════════════════════════════════════════
+function saveClient(){
+  var name=v('c-name').trim();if(!name){alert('Please enter client name');return;}
+  var eid=v('edit-cid');
+  var client={id:eid||Date.now().toString(),name:name,phone:v('c-phone').trim(),gender:v('c-gender'),dob:v('c-dob'),email:v('c-email').trim(),notes:v('c-notes').trim(),loyaltyPts:0,visitCount:0};
+  if(eid){var idx=clients.findIndex(function(c){return c.id===eid;});if(idx>=0){var existing=clients[idx];client.loyaltyPts=existing.loyaltyPts||0;client.visitCount=existing.visitCount||0;client.lastVisit=existing.lastVisit;clients[idx]=client;}else clients.push(client);}
+  else clients.push(client);
+  save();buildDL();renderClients();clearClientForm();
+  alert('Client '+name+' saved!');
+}
+function clearClientForm(){['c-name','c-phone','c-dob','c-email','c-notes'].forEach(function(id){var e=el(id);if(e)e.value='';});el('edit-cid').value='';el('c-gender').selectedIndex=0;}
+function renderClients(){
+  var search=(v('c-search')||'').toLowerCase();
+  var filtered=clients.filter(function(c){return c.name.toLowerCase().includes(search)||(c.phone||'').includes(search);});
+  var html='';
+  filtered.forEach(function(c){
+    var pts=c.loyaltyPts||0;var tier=getTier(pts);
+    html+='<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0ece4"><div class="avatar">'+c.name.split(' ').map(function(x){return x[0];}).join('').slice(0,2).toUpperCase()+'</div><div style="flex:1"><div style="font-weight:700;font-size:12px">'+c.name+'</div><div style="font-size:10px;color:#888">'+c.phone+'</div><div style="font-size:10px;margin-top:2px"><span class="pts-badge" style="font-size:9px">⭐ '+pts+'</span> <span class="tier-badge '+tier.cls+'" style="font-size:9px">'+tier.icon+' '+tier.name+'</span></div></div><button class="btn btn-sm" onclick="editClient(''+c.id+'')" style="font-size:10px">Edit</button><button class="btn btn-sm btn-red" onclick="deleteClient(''+c.id+'')" style="font-size:10px">Del</button></div>';
+  });
+  if(!html)html='<div style="color:#aaa;font-size:12px;padding:10px">No clients found.</div>';
+  el('client-list-ui').innerHTML=html;
+}
+function editClient(id){
+  var c=clients.find(function(x){return x.id===id;});if(!c)return;
+  el('c-name').value=c.name||'';el('c-phone').value=c.phone||'';el('c-dob').value=c.dob||'';
+  el('c-email').value=c.email||'';el('c-notes').value=c.notes||'';el('c-gender').value=c.gender||'Female';
+  el('edit-cid').value=c.id;window.scrollTo(0,0);
+}
+function deleteClient(id){
+  var c=clients.find(function(x){return x.id===id;});
+  if(!c||!confirm('Delete client '+c.name+'?'))return;
+  clients=clients.filter(function(x){return x.id!==id;});save();buildDL();renderClients();
+}
+
+// ════════════════════════════════════════
+// HISTORY
+// ════════════════════════════════════════
+function renderHistory(){
+  var search=(v('h-search')||'').toLowerCase();var filter=v('h-filter');
+  var filtered=bills.filter(function(b){
+    var ms=(b.billNo+b.name+b.phone+b.date).toLowerCase();
+    return ms.includes(search)&&(!filter||b.payment.includes(filter));
+  });
+  var html='';
+  filtered.forEach(function(b){
+    var svcs=b.services.map(function(s){return s.name;}).join(', ');
+    html+='<tr><td><span class="bill-no-badge" style="font-size:10px">'+b.billNo+'</span></td><td style="font-size:11px">'+b.date+'</td><td style="font-weight:700">'+b.name+'<br><span style="font-size:10px;color:#888">'+b.phone+'</span></td><td style="font-size:11px;max-width:150px">'+svcs+'</td><td style="font-size:11px">'+b.staff+'</td><td><span class="badge bb" style="font-size:10px">'+b.payment+'</span></td><td style="font-weight:700;color:#2a6e2a">₹'+Math.round(b.total)+'</td><td><button class="btn btn-sm btn-wa" onclick="sendWA(bills['+bills.indexOf(b)+'])" style="font-size:10px">📱</button> <button class="btn btn-sm" onclick="printBill(bills['+bills.indexOf(b)+'])" style="font-size:10px">🖨</button></td></tr>';
+  });
+  if(!html)html='<tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px">No bills found.</td></tr>';
+  el('history-body').innerHTML=html;
+}
+
+// ════════════════════════════════════════
+// ATTENDANCE
+// ════════════════════════════════════════
+function initAttPage(){
+  var now=new Date();
+  var ms=el('att-month');var ys=el('att-year');
+  if(ms&&!ms.children.length){MONTHS.forEach(function(m,i){var o=document.createElement('option');o.value=i;o.textContent=m;if(i===now.getMonth())o.selected=true;ms.appendChild(o);});}
+  if(ys&&!ys.children.length){for(var y=now.getFullYear()-1;y<=now.getFullYear()+1;y++){var o=document.createElement('option');o.value=y;o.textContent=y;if(y===now.getFullYear())o.selected=true;ys.appendChild(o);}}
+  var adi=el('att-date-input');if(adi&&!adi.value)adi.value=today();
+}
+function saveStaff(){
+  var name=v('s-name').trim();if(!name){alert('Please enter staff name');return;}
+  var eid=v('edit-sid');
+  var s={id:eid||Date.now().toString(),name:name,role:v('s-role'),phone:v('s-phone').trim(),joinDate:v('s-join'),salary:parseFloat(v('s-salary'))||0};
+  if(eid){var idx=staffList.findIndex(function(x){return x.id===eid;});if(idx>=0)staffList[idx]=s;else staffList.push(s);}
+  else staffList.push(s);
+  save();buildStaffDDs();renderTodayAtt();clearStaffForm();alert('Staff '+name+' saved!');
+}
+function clearStaffForm(){['s-name','s-phone','s-join','s-salary'].forEach(function(id){var e=el(id);if(e)e.value='';});el('s-role').selectedIndex=0;el('edit-sid').value='';}
+function markAtt(){
+  var sid=v('att-staff');if(!sid){alert('Please select staff');return;}
+  var s=staffList.find(function(x){return x.id===sid;});if(!s)return;
+  var date=v('att-date-input')||today();var status=v('att-status');var checkIn=v('att-in');var checkOut=v('att-out');var notes=v('att-notes').trim();
+  var existing=attendance.findIndex(function(a){return a.staffId===sid&&a.date===date;});
+  var rec={staffId:sid,staffName:s.name,date:date,status:status,checkIn:checkIn,checkOut:checkOut,notes:notes};
+  if(existing>=0)attendance[existing]=rec;else attendance.push(rec);
+  save();renderTodayAtt();alert('Attendance marked for '+s.name);
+}
+function renderTodayAtt(){
+  var td=today();var el_att=el('att-date');if(el_att)el_att.textContent=td;
+  var td_att=el('today-att');if(!td_att)return;
+  if(!staffList.length){td_att.innerHTML='<div style="color:#aaa;font-size:12px">No staff registered.</div>';return;}
+  td_att.innerHTML=staffList.map(function(s){
+    var rec=attendance.find(function(a){return a.staffId===s.id&&a.date===td;});
+    var st=rec?rec.status:'not marked';var bc=st==='present'?'bg':st==='absent'?'br':st==='leave'?'ba':st==='halfday'?'bb':'';
+    return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f0ece4"><div class="avatar">'+s.name.split(' ').map(function(x){return x[0];}).join('').slice(0,2).toUpperCase()+'</div><div style="flex:1"><div style="font-weight:700;font-size:12px">'+s.name+'</div><div style="font-size:10px;color:#888">'+s.role+'</div></div><span class="badge '+bc+'">'+st+'</span>'+(rec&&rec.checkIn?'<span style="font-size:10px;color:#888">'+rec.checkIn+(rec.checkOut?' - '+rec.checkOut:'')+'</span>':'')+'</div>';
+  }).join('');
+}
+function renderMonthReport(){
+  var month=parseInt(v('att-month'));var year=parseInt(v('att-year'));
+  var daysInMonth=new Date(year,month+1,0).getDate();
+  var html='';
+  staffList.forEach(function(s){
+    var recs=attendance.filter(function(a){return a.staffId===s.id&&a.date.startsWith(year+'-'+String(month+1).padStart(2,'0'));});
+    var present=recs.filter(function(a){return a.status==='present';}).length;
+    var absent=recs.filter(function(a){return a.status==='absent';}).length;
+    var leave=recs.filter(function(a){return a.status==='leave';}).length;
+    var halfday=recs.filter(function(a){return a.status==='halfday';}).length;
+    html+='<div class="staff-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div class="avatar">'+s.name.split(' ').map(function(x){return x[0];}).join('').slice(0,2).toUpperCase()+'</div><div><div style="font-weight:700">'+s.name+'</div><div style="font-size:10px;color:#888">'+s.role+'</div></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px"><span class="badge bg">Present: '+present+'</span><span class="badge br">Absent: '+absent+'</span><span class="badge ba">Leave: '+leave+'</span><span class="badge bb">Half: '+halfday+'</span></div>';
+    if(daysInMonth>0){var calHtml='<div class="cal">';for(var d=1;d<=daysInMonth;d++){var dateStr=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');var rec=recs.find(function(a){return a.date===dateStr;});var bg=rec?(rec.status==='present'?'#e8f5e8':rec.status==='absent'?'#fce8e8':rec.status==='leave'?'#faeeda':'#e6f1fb'):'#f5f5f5';calHtml+='<div class="cal-day" style="background:'+bg+'" title="'+dateStr+'">'+d+'</div>';}calHtml+='</div>';html+=calHtml;}
+    html+='</div>';
+  });
+  if(!html)html='<div style="color:#aaa;font-size:12px">No attendance data for this month.</div>';
+  el('monthly-report').innerHTML=html;
+}
+
+// ════════════════════════════════════════
+// PRICE LIST
+// ════════════════════════════════════════
+function renderPriceEditor(){
+  var html='';
+  for(var svc in PRICES){
+    html+='<div class="price-row"><span style="font-size:12px;font-weight:700">'+svc+'</span><input type="number" value="'+PRICES[svc]+'" data-svc="'+svc+'" style="text-align:right"><button class="btn btn-sm btn-red" onclick="deleteSvc(''+svc+'')" title="Delete">×</button></div>';
+  }
+  html+='<div style="margin-top:12px;display:flex;gap:7px"><input id="new-svc-name" placeholder="New service name" style="flex:2"><input id="new-svc-price" type="number" placeholder="Price ₹" style="flex:1"><button class="btn btn-green" onclick="addSvc()">+ Add</button></div>';
+  el('price-editor').innerHTML=html;
+}
+function savePrices(){
+  document.querySelectorAll('[data-svc]').forEach(function(inp){PRICES[inp.dataset.svc]=parseFloat(inp.value)||0;});
+  save();buildQuickSvc();alert('Prices saved!');
+}
+function addSvc(){
+  var n=v('new-svc-name').trim();var p=parseFloat(v('new-svc-price'))||0;
+  if(!n){alert('Enter service name');return;}PRICES[n]=p;renderPriceEditor();buildQuickSvc();save();
+}
+function deleteSvc(name){if(!confirm('Delete '+name+'?'))return;delete PRICES[name];renderPriceEditor();}
+
+// ════════════════════════════════════════
+// STAFF REPORT
+// ════════════════════════════════════════
+function calcStaffBonus(){
+  var from=v('sf-from');var to=v('sf-to');var filter=(v('sf-filter')||'').toLowerCase();
+  var filtered=bills.filter(function(b){
+    if(filter&&!b.staff.toLowerCase().includes(filter))return false;
+    if(from&&b.date<from)return false;if(to&&b.date>to)return false;return true;
+  });
+  var byStaff={};
+  filtered.forEach(function(b){
+    if(!b.staff)return;var k=b.staff;
+    if(!byStaff[k])byStaff[k]={name:k,bills:0,revenue:0,bonus:0};
+    byStaff[k].bills++;byStaff[k].revenue+=b.total;
+    if(b.total>500)byStaff[k].bonus+=Math.round(b.total*0.02);
+  });
+  var rows=Object.values(byStaff);
+  if(!rows.length){el('staff-report').innerHTML='<div style="color:#aaa;font-size:12px;padding:10px">No data for selected range.</div>';return;}
+  var html='<table class="tbl"><thead><tr><th>Staff</th><th>Bills</th><th>Revenue</th><th>Incentive (2%)</th></tr></thead><tbody>';
+  rows.forEach(function(r){html+='<tr><td style="font-weight:700">'+r.name+'</td><td>'+r.bills+'</td><td style="color:#2a6e2a;font-weight:700">₹'+Math.round(r.revenue).toLocaleString('en-IN')+'</td><td style="color:#633806;font-weight:700">₹'+r.bonus+'</td></tr>';});
+  html+='</tbody></table>';el('staff-report').innerHTML=html;
+}
+
+// ════════════════════════════════════════
+// LOYALTY POINTS
+// ════════════════════════════════════════
+function getTier(pts){
+  if(pts>=1000)return{name:'Gold',cls:'tier-gold',bonus:0.2,disc:0.15,icon:'👑'};
+  if(pts>=500)return{name:'Silver',cls:'tier-silver',bonus:0.1,disc:0.10,icon:'🥈'};
+  if(pts>=100)return{name:'Bronze',cls:'tier-bronze',bonus:0.05,disc:0.05,icon:'🥉'};
+  return{name:'Member',cls:'',bonus:0,disc:0,icon:'⚪'};
+}
+function updateLoyaltyDash(){
+  var total=clients.reduce(function(s,c){return s+(c.loyaltyPts||0);},0);
+  var mpt=el('m-pts-total');if(mpt)mpt.textContent=total.toLocaleString('en-IN');
+  var gold=clients.filter(function(c){return getTier(c.loyaltyPts||0).name==='Gold';}).length;
+  var silver=clients.filter(function(c){return getTier(c.loyaltyPts||0).name==='Silver';}).length;
+  var bronze=clients.filter(function(c){return getTier(c.loyaltyPts||0).name==='Bronze';}).length;
+  var mmc=el('m-members-count');if(mmc)mmc.textContent='👑'+gold+' 🥈'+silver+' 🥉'+bronze;
+}
+function renderLoyalty(){
+  var search=(v('loy-search')||'').toLowerCase();
+  var sorted=clients.slice().sort(function(a,b){return(b.loyaltyPts||0)-(a.loyaltyPts||0);});
+  var filtered=search?sorted.filter(function(c){return c.name.toLowerCase().includes(search)||(c.phone||'').includes(search);}):sorted;
+  if(!filtered.length){el('loyalty-list').innerHTML='<div style="color:#aaa;padding:20px;text-align:center;font-size:12px">No customers yet.</div>';return;}
+  var html='<table class="tbl"><thead><tr><th>#</th><th>Customer</th><th>Phone</th><th>Points & Progress</th><th>Tier</th><th>Visits</th><th>Last Visit</th><th>Action</th></tr></thead><tbody>';
+  filtered.forEach(function(c,i){
+    var pts=c.loyaltyPts||0;var tier=getTier(pts);
+    var next=pts<100?100:pts<500?500:pts<1000?1000:1000;var pct=Math.min(100,Math.round(pts/next*100));
+    html+='<tr><td>'+(i+1)+'</td><td style="font-weight:700">'+c.name+'</td><td>'+(c.phone||'-')+'</td>';
+    html+='<td style="min-width:120px"><div style="font-weight:700">⭐ '+pts+' pts</div><div class="pts-bar-wrap"><div class="pts-bar" style="width:'+pct+'%"></div></div><div style="font-size:9px;color:#888">'+pts+'/'+next+'</div></td>';
+    html+='<td><span class="tier-badge '+tier.cls+'">'+tier.icon+' '+tier.name+'</span></td>';
+    html+='<td>'+(c.visitCount||0)+'</td><td style="font-size:11px">'+(c.lastVisit||'-')+'</td>';
+    html+='<td><button class="btn btn-sm btn-green" onclick="bonusPts(''+c.id+'',50)">+50 pts</button></td></tr>';
+  });
+  html+='</tbody></table>';el('loyalty-list').innerHTML=html;
+  // Also update manual datalist
+  var dl=el('man-dl');if(dl)dl.innerHTML=clients.map(function(c){return '<option value="'+c.name+'">';}).join('');
+}
+function bonusPts(id,pts){
+  var c=clients.find(function(x){return x.id===id;});if(!c)return;
+  if(!c.loyaltyPts)c.loyaltyPts=0;c.loyaltyPts+=pts;
+  save();renderLoyalty();renderMembership();updateLoyaltyDash();
+  alert('✅ Added '+pts+' bonus points to '+c.name+'! Total: '+c.loyaltyPts+' pts');
+}
+function manualPts(){
+  var name=(v('man-name')||'').trim();var pts=parseInt(v('man-pts'))||0;var reason=(v('man-reason')||'').trim();
+  if(!name||!pts){alert('Please enter customer name and points value');return;}
+  var c=clients.find(function(x){return x.name.toLowerCase()===name.toLowerCase();});
+  if(!c){alert('Customer "'+name+'" not found. Add them in Clients tab first.');return;}
+  if(!c.loyaltyPts)c.loyaltyPts=0;c.loyaltyPts=Math.max(0,c.loyaltyPts+pts);
+  save();renderLoyalty();renderMembership();updateLoyaltyDash();
+  alert('✅ '+name+' now has '+c.loyaltyPts+' pts'+(reason?' | '+reason:''));
+  el('man-name').value='';el('man-pts').value='';el('man-reason').value='';
+}
+
+// ════════════════════════════════════════
+// MEMBERSHIP
+// ════════════════════════════════════════
+function renderMembership(){
+  var search=(v('mem-search')||'').toLowerCase();
+  var tierNames=['Gold','Silver','Bronze','Member'];
+  var html='';
+  tierNames.forEach(function(tn){
+    var members=clients.filter(function(c){
+      var t=getTier(c.loyaltyPts||0);
+      return t.name===tn&&(!search||c.name.toLowerCase().includes(search)||(c.phone||'').includes(search));
+    });
+    if(!members.length)return;
+    var tier=getTier(tn==='Gold'?1000:tn==='Silver'?500:tn==='Bronze'?100:0);
+    html+='<div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.1em;margin:10px 0 5px">'+tier.icon+' '+tn+' Members ('+members.length+')</div>';
+    html+='<table class="tbl"><thead><tr><th>Name</th><th>Phone</th><th>Points</th><th>Discount</th><th>Visits</th><th>Last Visit</th></tr></thead><tbody>';
+    members.forEach(function(c){
+      var pts=c.loyaltyPts||0;var t=getTier(pts);
+      html+='<tr><td style="font-weight:700">'+c.name+'</td><td>'+(c.phone||'-')+'</td><td><span class="pts-badge">⭐ '+pts+'</span></td><td><span class="badge bg">'+Math.round(t.disc*100)+'% OFF</span></td><td>'+(c.visitCount||0)+'</td><td style="font-size:11px">'+(c.lastVisit||'-')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  });
+  if(!html)html='<div style="color:#aaa;padding:20px;text-align:center;font-size:12px">No members yet.</div>';
+  el('membership-list').innerHTML=html;
+}
+
+// ════════════════════════════════════════
+// WHATSAPP PROMOS
+// ════════════════════════════════════════
+function getGroup(key){
+  var now=new Date();var thisMonth=now.getMonth()+1;
+  var d30=new Date(now-30*24*60*60*1000).toISOString().split('T')[0];
+  if(key==='gold')return clients.filter(function(c){return getTier(c.loyaltyPts||0).name==='Gold';});
+  if(key==='silver')return clients.filter(function(c){return getTier(c.loyaltyPts||0).name==='Silver';});
+  if(key==='bronze')return clients.filter(function(c){return getTier(c.loyaltyPts||0).name==='Bronze';});
+  if(key==='inactive')return clients.filter(function(c){return !c.lastVisit||c.lastVisit<d30;});
+  if(key==='birthday')return clients.filter(function(c){if(!c.dob)return false;return parseInt((c.dob||'').split('-')[1])===thisMonth;});
+  return clients;
+}
+function buildPromoMsg(tmpl,client){
+  var pts=client.loyaltyPts||0;var tier=getTier(pts);
+  return tmpl.msg.replace(/{name}/g,client.name||'Valued Customer').replace(/{points}/g,pts).replace(/{tier}/g,tier.icon+' '+tier.name);
+}
+function renderPromos(){
+  var html='';
+  PROMOS.forEach(function(p,i){
+    var count=getGroup(p.target).length;
+    html+='<div class="promo-card"><div class="promo-title">'+p.title+'</div><div class="promo-target">👥 '+p.targetLabel+' ('+count+' customers)</div><div class="promo-preview">'+p.msg.substring(0,90).replace(/\n/g,' ')+'...</div><div style="margin-top:7px;display:flex;gap:6px"><button class="btn btn-sm btn-wa" onclick="sendPromo('+i+')">📤 Send WhatsApp</button><button class="btn btn-sm" onclick="previewPromo('+i+')">👁 Preview</button></div></div>';
+  });
+  var ep=el('promo-templates');if(ep)ep.innerHTML=html||'<div style="color:#aaa;padding:20px">No templates</div>';
+}
+function renderPromoStats(){
+  var groups=[{label:'All Customers',key:'all'},{label:'Gold Members',key:'gold'},{label:'Silver Members',key:'silver'},{label:'Bronze Members',key:'bronze'},{label:'Inactive (30+ days)',key:'inactive'},{label:'Birthday This Month',key:'birthday'}];
+  var html='';
+  groups.forEach(function(g){
+    html+='<tr><td>'+g.label+'</td><td>'+getGroup(g.key).length+' customers</td><td><button class="btn btn-sm btn-wa" onclick="sendToGroup(''+g.key+'')">📤 Send</button></td></tr>';
+  });
+  var eps=el('promo-stats');if(eps)eps.innerHTML=html;
+}
+function sendPromo(idx){
+  var p=PROMOS[idx];var targets=getGroup(p.target);
+  if(!targets.length){alert('No customers in this group yet.');return;}
+  if(targets.length>1&&!confirm('Send WhatsApp to '+targets.length+' customers?'))return;
+  targets.forEach(function(c,i){
+    if(!c.phone)return;
+    var phone=c.phone.replace(/\D/g,'');if(phone.length===10)phone='91'+phone;
+    var msg=buildPromoMsg(p,c);
+    setTimeout(function(){window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');},i*900);
+  });
+}
+function previewPromo(idx){
+  var p=PROMOS[idx];var sample=clients[0]||{name:'Priya',loyaltyPts:250};
+  alert('📱 Preview:\n\n'+buildPromoMsg(p,sample));
+}
+function sendToGroup(key){
+  var targets=getGroup(key);var msg=v('promo-msg')||PROMOS[0].msg;
+  if(!targets.length){alert('No customers in this group.');return;}
+  if(!confirm('Send to '+targets.length+' customers?'))return;
+  targets.forEach(function(c,i){
+    if(!c.phone)return;
+    var phone=c.phone.replace(/\D/g,'');if(phone.length===10)phone='91'+phone;
+    var m=msg.replace(/{name}/g,c.name||'Customer').replace(/{points}/g,(c.loyaltyPts||0)).replace(/{tier}/g,getTier(c.loyaltyPts||0).icon+' '+getTier(c.loyaltyPts||0).name);
+    setTimeout(function(){window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(m),'_blank');},i*900);
+  });
+}
+function previewCustom(){
+  var msg=v('promo-msg');if(!msg){alert('Please type a message first');return;}
+  var sample=clients[0]||{name:'Sample Customer',loyaltyPts:250};
+  var preview=msg.replace(/{name}/g,sample.name).replace(/{points}/g,(sample.loyaltyPts||0)).replace(/{tier}/g,getTier(sample.loyaltyPts||0).icon+' '+getTier(sample.loyaltyPts||0).name);
+  var ep=el('promo-preview');if(ep){ep.textContent=preview;ep.style.display='block';}
+}
+function sendCustom(){sendToGroup(v('promo-group'));}
+
+// ════════════════════════════════════════
+// CLOCK & INIT
+// ════════════════════════════════════════
+function tick(){if(el('clock'))el('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+new Date().toLocaleDateString('en-IN');}
+setInterval(tick,1000);tick();
+setInterval(function(){save();},30000);
+window.addEventListener('beforeunload',function(){save();});
+load();updateDash();
+</script>
+</body>
+</html>
